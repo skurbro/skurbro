@@ -1,8 +1,11 @@
 """Usage: python3 stack.py github-snake.svg OUT_DIR
 Red windows sliding down a diagonal, one project each. The strip on top is real weekly activity from the SVG made by Platane/snk.
 Edit WIN to change projects. No dependencies."""
-import re,sys,math,base64,pathlib
+import os,re,sys,math,base64,pathlib,shutil
 src=open(sys.argv[1]).read();out=sys.argv[2];here=pathlib.Path(__file__).parent
+# Platane/snk runs in Docker as root, so its folder is read-only for us: swap it for our own copy
+if pathlib.Path(out).is_dir() and not os.access(out,os.W_OK):
+    old=out.rstrip('/')+'-snk';os.rename(out,old);shutil.copytree(old,out,copy_function=shutil.copyfile)
 lev={k:int(n) for k,n in re.findall(r'\.c\.(c[0-9a-z]+)\{fill:var\(--c(\d)\)',src)}
 cells=[((int(x)-2)//16,(int(y)-2)//16,lev.get(c,0)) for c,x,y in re.findall(r'<rect class="c ?(c[0-9a-z]+)?" x="(-?\d+)" y="(-?\d+)"',src)]
 assert len(cells)>300,'unexpected snake SVG format'
